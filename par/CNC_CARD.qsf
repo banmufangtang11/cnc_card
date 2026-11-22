@@ -100,13 +100,17 @@ set_location_assignment PIN_D9 -to y_a
 set_location_assignment PIN_A8 -to y_b
 set_location_assignment PIN_A10 -to z_a
 set_location_assignment PIN_B10 -to z_b
-set_location_assignment PIN_C17 -to co1
-set_location_assignment PIN_C18 -to co2
+# 轴使能输出 co1-co8
+# 注意：co1(C17)/co2(C18)/co5(G14)/co6(G15)/co7(F17) 原引脚已被 SPI 占用，
+# 按参考工程接线配置迁移，待硬件确认新引脚后取消下方注释。
+# TODO: 为 co1/co2/co5/co6/co7 分配新的空闲引脚
+#set_location_assignment PIN_C17 -to co1
+#set_location_assignment PIN_C18 -to co2
 set_location_assignment PIN_G12 -to co3
 set_location_assignment PIN_H12 -to co4
-set_location_assignment PIN_G14 -to co5
-set_location_assignment PIN_G15 -to co6
-set_location_assignment PIN_F17 -to co7
+#set_location_assignment PIN_G14 -to co5
+#set_location_assignment PIN_G15 -to co6
+#set_location_assignment PIN_F17 -to co7
 set_location_assignment PIN_F16 -to co8
 set_location_assignment PIN_J14 -to d1
 set_location_assignment PIN_B13 -to d2
@@ -151,6 +155,28 @@ set_location_assignment PIN_F8 -to toolsetter_out
 set_location_assignment PIN_E8 -to toolsetter_trigger
 set_location_assignment PIN_H2 -to rx_in3
 set_location_assignment PIN_H1 -to "rx_in3(n)"
+
+# -------------------------------------------------------------------------- #
+# Nios II / EtherCAT 从站接口引脚分配
+# 参考 FPGA_ecat_2022/PCIETEST.qsf 的接线配置
+# -------------------------------------------------------------------------- #
+# SPI（连接 EtherCAT 从站控制芯片）
+set_location_assignment PIN_G15 -to spi_irq
+set_location_assignment PIN_G14 -to spi_sel
+set_location_assignment PIN_F17 -to spi_clk
+set_location_assignment PIN_C18 -to spi_miso
+set_location_assignment PIN_C17 -to spi_mosi
+
+# EPCS 串行配置 Flash（Nios II 程序固化）
+set_location_assignment PIN_D1 -to epcs_sdo
+set_location_assignment PIN_D3 -to epcs_dclk
+set_location_assignment PIN_J4 -to epcs_sce
+set_location_assignment PIN_K4 -to epcs_data0
+
+# 说明：spi_sel/spi_irq/spi_clk/spi_mosi/spi_miso 的引脚与轴使能输出
+# co1/co2/co5/co6/co7 原引脚(G14/G15/F17/C17/C18)冲突。
+# 按参考工程接线配置，上述引脚改分配给 SPI；co1/co2/co5/co6/co7 需迁移到
+# 其他空闲引脚（待硬件原理图确认后补充，见下方 TODO）。
 
 # Classic Timing Assignments
 # ==========================
@@ -300,4 +326,5 @@ set_global_assignment -name QIP_FILE ../ip/fifo/fifo3.qip
 set_global_assignment -name QIP_FILE ../ip/fifo/fifo1.qip
 set_global_assignment -name QIP_FILE ../ip/rom/line_rom_ip.qip
 set_global_assignment -name QIP_FILE ../ip/pcie_hard/PCIe_hard.qip
+set_global_assignment -name QIP_FILE ../qsys/hardware/synthesis/qsys.qip
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

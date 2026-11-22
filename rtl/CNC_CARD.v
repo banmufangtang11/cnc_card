@@ -107,7 +107,21 @@ module CNC_CARD(
     output        tool_loose,
 
     // LED指示
-    output [3:0]  led
+    output [3:0]  led,
+
+    // Nios II / EtherCAT 从站接口
+    // SPI（连接 EtherCAT 从站控制芯片，如 LAN9252 等）
+    input         spi_miso,        // 从站数据输入
+    output        spi_mosi,        // 从站数据输出
+    output        spi_clk,         // SPI 时钟
+    output        spi_sel,         // SPI 片选（SS_n）
+    input         spi_irq,         // 从站中断请求
+
+    // EPCS 串行配置 Flash（Nios II 程序固化）
+    output        epcs_dclk,
+    output        epcs_sce,
+    output        epcs_sdo,
+    input         epcs_data0
 );
 
 // 时钟信号
@@ -259,6 +273,21 @@ wire        enc_x_A, enc_x_B;
 wire        enc_y_A, enc_y_B;
 wire        enc_z_A, enc_z_B;
 wire        enc_a_A, enc_a_B;
+
+// ================================================
+// Nios II / Qsys 系统信号
+// ================================================
+// Nios II 复位信号（低有效）
+wire        nios_reset_n;
+
+// Nios II 输出数据（pio_dda，32 位，供 FPGA 运动控制读取）
+wire [31:0] nios_data;
+
+// Nios II 启动信号（pio_start）
+wire        nios_start;
+
+// FPGA -> Nios II 中断请求（pio_irq，1 位输入）
+wire        nios_irq;
 
 
 // ================================================
@@ -843,5 +872,41 @@ assign fwok = mag_fwOK;
 assign bwok = mag_bwOK;
 assign magcout = mag_count;
 assign looseok = tool_looseOK;
+
+
+// ================================================
+// Qsys / Nios II 软核系统
+// ================================================
+// 功能：EtherCAT 从站协议栈运行载体
+//   - Nios II 通过 SPI 与 EtherCAT 从站控制芯片通信
+//   - EPCS Flash 用于 Nios II 程序固化（boot loader）
+//   - pio_dda(data_export) : Nios II 输出运动数据
+//   - pio_irq(irq_export)  : FPGA 向 Nios II 发起中断
+//   - pio_start(start_export): Nios II 输出启动信号
+//
+// 时钟：复用系统自由运行时钟（pll_out100m = 100MHz）
+// 复位：使用 PCIe 核输出的 rst（低有效取反）
+qsys u_qsys(
+    .clk_clk          (pll_out100m),
+    .reset_reset_n    (nios_reset_n),
+    .data_export      (nios_data),
+    .irq_export       (nios_irq),
+    .start_export     (nios_start),
+    .epcs_dclk        (epcs_dclk),
+    .epcs_sce         (epcs_sce),
+    .epcs_sdo         (epcs_sdo),
+    .epcs_data0       (epcs_data0),
+    .pdi_MISO         (spi_miso),
+    .pdi_MOSI         (spi_mosi),
+    .pdi_SCLK         (spi_clk),
+    .pdi_SS_n         (spi_sel)
+);
+
+// Nios II 复位：PCIe 核输出的 rst 为高有效，取反得到低有效
+assign nios_reset_n = ~rst;
+
+// Nios II 中断请求：连接辅助功能反馈中断（z_stop）
+// 当发生刀具/辅助事件时通知 Nios II
+assign nios_irq = z_stop;
 
 endmodule

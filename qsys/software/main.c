@@ -1,28 +1,24 @@
 /*=============================================================
-
+ * EtherCAT ä»ç«™åè®®æ ˆï¼ˆSSCï¼‰ä¸»ç¨‹åº
  *
+ * åŠŸèƒ½ï¼šåœ¨ Nios II è½¯æ ¸ä¸Šè¿è¡Œ EtherCAT ä»ç«™åè®®æ ˆï¼Œ
+ *       é€šè¿‡ SPI ä¸ EtherCAT ä»ç«™æ§åˆ¶èŠ¯ç‰‡é€šä¿¡ï¼Œ
+ *       å®ç°è¿‡ç¨‹æ•°æ®ï¼ˆPDOï¼‰ä¸é‚®ç®±ï¼ˆMailboxï¼‰æ”¶å‘ã€‚
  *
- *  Created by F_T
-===============================================================*/
+ * åˆ›å»ºï¼šF_T
+ *===============================================================*/
 
-
-
-//#include  <stm32f10x_conf.h>
-//#include  <stm32f10x.h>
 #include <stdio.h>
-#include <unistd.h>					//Ê¹ÓÃusleep£¨£©º¯Êı	,ÑÓÊ±Î¢Ãî
-#include "ec_def.h"					//×Ô¶¨ÒåEtherCATÏà¹ØÀàĞÍ¡¢½á¹¹ÌåÓë±äÁ¿
-#include "system.h"					//Ó²¼şĞÅÏ¢µÈ
-#include "alt_types.h"				//alteraºê¶¨ÒåµÄÊı¾İÀàĞÍ
-#include "sys/alt_irq.h"			//¸÷ÖĞ¶Ï·şÎñº¯ÊıÏà¹ØÅäÖÃ
+#include <unistd.h>					//ä½¿ç”¨usleepï¼ˆï¼‰å‡½æ•°	,å»¶æ—¶å¾®å¦™
+#include "ec_def.h"					//è‡ªå®šä¹‰EtherCATç›¸å…³ç±»å‹ã€ç»“æ„ä½“ä¸å˜é‡
+#include "system.h"					//ç¡¬ä»¶ä¿¡æ¯ç­‰
+#include "alt_types.h"				//alteraå®å®šä¹‰çš„æ•°æ®ç±»å‹
+#include "sys/alt_irq.h"			//å„ä¸­æ–­æœåŠ¡å‡½æ•°ç›¸å…³é…ç½®
 #include "altera_avalon_spi.h"		//spi
 #include "altera_avalon_spi_regs.h"
 #include "altera_avalon_pio_regs.h"	//pio
 
-//ÀàĞÍ¶¨Òå£¨1£©
-//#define UINT8 unsigned char
-//#define UINT16 unsigned int
-//#define UINT32 unsigned long
+// ç±»å‹å®šä¹‰
 #define INT8 char
 #define INT16 int
 #define INT32 long
@@ -31,13 +27,13 @@
 #define	TRUE 1
 #define FALSE 0
 
-#define u32 unsigned int				//²»ÒªÓÃUINT8/16/32,Ê¹ÓÃu8/16/32
+#define u32 unsigned int            // ä¸ä½¿ç”¨ UINT8/16/32ï¼Œç»Ÿä¸€ä½¿ç”¨ u8/16/32
 #define u16 unsigned short int
-#define u8 	unsigned char
+#define u8  unsigned char
 
 
-//³£Á¿¶¨Òå£¨2£©
-//Ğ­ÒéÏà¹Ø±äÁ¿¶¨Òå£¬Ö÷ÒªÎªProcessDataºÍMailBox
+// å¸¸é‡å®šä¹‰
+// åè®®ç›¸å…³å˜é‡å®šä¹‰ï¼Œä¸»è¦ä¸º ProcessData å’Œ MailBox
 #define	MAX_RX_PDOS 0x0001
 #define MAX_TX_PDOS 0x0001
 #define MIN_PD_WRITE_ADDRESS 0x1000
@@ -66,7 +62,7 @@
 
 #define STATE_MASK ((UINT8)0x0F)
 #define STATE_CHANGE ((UINT8)0x10)
-#define STATE_ERRACK ((UINT8)0x10)		//AL´íÎóÓ¦´ğ
+#define STATE_ERRACK ((UINT8)0x10)		//ALé”™è¯¯åº”ç­”
 #define STATE_ERROR ((UINT8)0x10)
 
 #define INIT_2_INIT ((STATE_INIT<<4)|STATE_INIT)
@@ -89,24 +85,24 @@
 #define OP_2_SAFEOP ((STATE_OP<<4)|STATE_SAFEOP)
 #define OP_2_OP ((STATE_OP<<4)|STATE_OP)
 
-//SMÍ¨µÀ¶¨Òå
+//SMé€šé“å®šä¹‰
 #define MAILBOX_WRITE 0
 #define MAILBOX_READ 1
 #define PROCESS_DATA_OUT 2
 #define PROCESS_DATA_IN 3
 
-//Ïà¹ØÖĞ¶Ï¶¨Òå£¬¼Ä´æÆ÷0x220-0x221Î»ÅĞ¶Ï
+//ç›¸å…³ä¸­æ–­å®šä¹‰ï¼Œå¯„å­˜å™¨0x220-0x221ä½åˆ¤æ–­
 #define AL_CONTROL_EVENT ((UINT16)0x0001)
 #define SYNC0_EVENT ((UINT16)0x0400)
 #define SYNC1_EVENT ((UINT16)0x0800)
 #define SM_CHANGE_EVENT ((UINT16)0x0010)
 
-#define MAILBOX_WRITE_EVENT ((UINT16)0x0100)		//SM0ÎªÓÊÏäĞ´
-#define MAILBOX_READ_EVENT ((UINT16)0x0200)			//SM1ÎªÓÊÏäĞ´
-#define PROCESS_OUTPUT_EVENT ((UINT16)0x0400)		//SM2Îª¹ı³ÌÊı¾İÊä³ö £¬ Ö÷Õ¾  ---> ´ÓÕ¾
-#define PROCESS_INPUT_EVENT ((UINT16)0x0800)		//SM2Îª¹ı³ÌÊı¾İÊäÈë £¬ Ö÷Õ¾  <--- ´ÓÕ¾
+#define MAILBOX_WRITE_EVENT ((UINT16)0x0100)		//SM0ä¸ºé‚®ç®±å†™
+#define MAILBOX_READ_EVENT ((UINT16)0x0200)			//SM1ä¸ºé‚®ç®±å†™
+#define PROCESS_OUTPUT_EVENT ((UINT16)0x0400)		//SM2ä¸ºè¿‡ç¨‹æ•°æ®è¾“å‡º ï¼Œ ä¸»ç«™  ---> ä»ç«™
+#define PROCESS_INPUT_EVENT ((UINT16)0x0800)		//SM2ä¸ºè¿‡ç¨‹æ•°æ®è¾“å…¥ ï¼Œ ä¸»ç«™  <--- ä»ç«™
 
-//AL×´Ì¬Âë£¬Ğ´Èë¼Ä´æÆ÷0x134-0x135
+//ALçŠ¶æ€ç ï¼Œå†™å…¥å¯„å­˜å™¨0x134-0x135
 #define ALSTATUSCODE_NOERROR 0x0000
 #define ALSTATUSCODE_UNSPECIFIEDERROR 0x0001
 #define ALSTATUSCODE_INVALIDALCONTROL 0x0011
@@ -132,12 +128,12 @@
 #define NOERROR_NOSTATECHANGE 0xFE
 #define NOERROR_INWORK 0xFF
 
-//ÅäÖÃ³ö´í±êÊ¶´úÂë
+//é…ç½®å‡ºé”™æ ‡è¯†ä»£ç 
 #define SYNCMANCHADDRESS 0x01
 #define SYNCMANCHSETTINGS 0x03
 #define SYNCMANCHSIZE 0x02
 
-//SYNC MANAGER ¼Ä´æÆ÷Î»¶¨Òå
+//SYNC MANAGER å¯„å­˜å™¨ä½å®šä¹‰
 #define SM_PDINITMASK 0x0D
 #define SM_TOGGLEMASTER 0x02
 #define SM_ECATENABLE 0x01
@@ -152,7 +148,7 @@
 #define WATCHDOG_TRIGGER 0x40
 
 
-//È«¾Ö±äÁ¿¶¨Òå£¨3£©
+//å…¨å±€å˜é‡å®šä¹‰ï¼ˆ3ï¼‰
 //u8 m_maxsyncman;
 //u32 EscAlEvent;
 //UINT8 nAlStatus;
@@ -182,10 +178,10 @@ void pdi_irq();
 
 
 //==================================================================================
-//º¯Êı¶¨Òå
+//å‡½æ•°å®šä¹‰
 
 
-//-------------------Ó²¼ş²ãÏà¹Ø    Start------------------------------------------------
+//-------------------ç¡¬ä»¶å±‚ç›¸å…³    Start------------------------------------------------
 //---------------spi_rw.c  Start------------------------------------------------
 #define MAX_PD_INPUT_SIZE 0x0040
 #define MAX_PD_OUTPUT_SIZE 0x0040
@@ -227,17 +223,17 @@ u8 spi_tx_rx_8(alt_u32 base,u8 data,u8 hold_flag)
 //	while (((status & ALTERA_AVALON_SPI_STATUS_TRDY_MSK) == 1 ) &&((status & ALTERA_AVALON_SPI_STATUS_RRDY_MSK) == 0));
 
 	status = IORD_ALTERA_AVALON_SPI_STATUS(base);
-	if( (status & ALTERA_AVALON_SPI_STATUS_TRDY_MSK) != 0 )			//TRDYÎ»Îª1£¬±íÊ¾¿ÉÒÔ·¢ËÍÊı¾İÁË
-		IOWR_ALTERA_AVALON_SPI_TXDATA(base, data);					//ÔÚspi_clk¿ØÖÆÏÂ£¬½øĞĞÒ»´ÎÊı¾İµÄÒÆÎ»£¨»¥»»£©£¬¸Ãº¯Êı»áÊä³öspi_clkÊ±ÖÓ
+	if( (status & ALTERA_AVALON_SPI_STATUS_TRDY_MSK) != 0 )			//TRDYä½ä¸º1ï¼Œè¡¨ç¤ºå¯ä»¥å‘é€æ•°æ®äº†
+		IOWR_ALTERA_AVALON_SPI_TXDATA(base, data);					//åœ¨spi_clkæ§åˆ¶ä¸‹ï¼Œè¿›è¡Œä¸€æ¬¡æ•°æ®çš„ç§»ä½ï¼ˆäº’æ¢ï¼‰ï¼Œè¯¥å‡½æ•°ä¼šè¾“å‡ºspi_clkæ—¶é’Ÿ
 
-	i=6;															//ÑÓÊ±¼¸¸öÊ±ÖÓ£¬ÔÙ¿ªÊ¼¶Á½ÓÊÕ¼Ä´æÆ÷Êı¾İ£¬´ËÓĞ±ØÒª
-	while(i--);														//¾­²âÊÔ£¬Èç¹û²»ÑÓÊ±£¬½ÓÊÕÊı¾İÎª0
+	i=6;															//å»¶æ—¶å‡ ä¸ªæ—¶é’Ÿï¼Œå†å¼€å§‹è¯»æ¥æ”¶å¯„å­˜å™¨æ•°æ®ï¼Œæ­¤æœ‰å¿…è¦
+	while(i--);														//ç»æµ‹è¯•ï¼Œå¦‚æœä¸å»¶æ—¶ï¼Œæ¥æ”¶æ•°æ®ä¸º0
 
 	status = IORD_ALTERA_AVALON_SPI_STATUS(base);
-	if( (status & ALTERA_AVALON_SPI_STATUS_RRDY_MSK) != 0 )			//RRDYÎ»Îª1£¬±íÊ¾¿ÉÒÔ½ÓÊÕÊı¾İÁË
-		rx_data = IORD_ALTERA_AVALON_SPI_RXDATA(base);				//¶ÁÈ¡Êı¾İ£¬´ËÊ±²¢²»²úÉúspi_clkÊ±ÖÓ
+	if( (status & ALTERA_AVALON_SPI_STATUS_RRDY_MSK) != 0 )			//RRDYä½ä¸º1ï¼Œè¡¨ç¤ºå¯ä»¥æ¥æ”¶æ•°æ®äº†
+		rx_data = IORD_ALTERA_AVALON_SPI_RXDATA(base);				//è¯»å–æ•°æ®ï¼Œæ­¤æ—¶å¹¶ä¸äº§ç”Ÿspi_clkæ—¶é’Ÿ
 
-	if(hold_flag == 0)												//µ±hold_flagÎª0Ê±£¬ÑÓÊ±¼¸¸öÊ±ÖÓÀ­¸ßspi_selÆ¬Ñ¡ĞÅºÅ
+	if(hold_flag == 0)												//å½“hold_flagä¸º0æ—¶ï¼Œå»¶æ—¶å‡ ä¸ªæ—¶é’Ÿæ‹‰é«˜spi_selç‰‡é€‰ä¿¡å·
 	{
 		i=5;
 		while(i--);
@@ -253,7 +249,7 @@ u8 spi_read_8(u16 address)
 	 u8 ctrl_stop;
 	 u8 result;
 	 u16 temp;
-	 temp=(address<<3)|(0x02);      //µØÖ·+¶ÁÃüÁî×Ö0x02
+	 temp=(address<<3)|(0x02);      //åœ°å€+è¯»å‘½ä»¤å­—0x02
 	 high=(u8)(temp>>8);
 	 low=(u8)temp;
 
@@ -266,15 +262,15 @@ u8 spi_read_8(u16 address)
 	 								0,NULL,
 	 								1);
 	 result = 0;
-//	 ctrl_stop = 0xFF;										//ft 1.0 ÓĞÎÊÌâ£ºÕâÀïalt_avalon_spi_commandº¯ÊıÊÇÏÈ·¢ËÍÒ»¸öctrl_stopÊı¾İ£»
-//	 alt_avalon_spi_command(SPI_BASE,0,						//È»ºóÔÙ¶ÁÒ»¸öÊı¾İ£¬²¢ÇÒÔÚ¶ÁÊı¾İµÄÊ±ºò£¬mosiÒ»Ö±Îª0
+//	 ctrl_stop = 0xFF;										//ft 1.0 æœ‰é—®é¢˜ï¼šè¿™é‡Œalt_avalon_spi_commandå‡½æ•°æ˜¯å…ˆå‘é€ä¸€ä¸ªctrl_stopæ•°æ®ï¼›
+//	 alt_avalon_spi_command(SPI_BASE,0,						//ç„¶åå†è¯»ä¸€ä¸ªæ•°æ®ï¼Œå¹¶ä¸”åœ¨è¯»æ•°æ®çš„æ—¶å€™ï¼Œmosiä¸€ç›´ä¸º0
 //	 								1,&ctrl_stop,
 //	 								1,&result,
 //	 								0);
 	 result = spi_tx_rx_8(SPI_BASE,0xFF,0);					//ft 2.0
 
 
-//	 GPIO_ResetBits(GPIOA, GPIO_Pin_4);     //Æ¬Ñ¡ÓĞĞ§
+//	 GPIO_ResetBits(GPIOA, GPIO_Pin_4);     //ç‰‡é€‰æœ‰æ•ˆ
 //	 SPI1_ReadWriteByte(high);
 //	 SPI1_ReadWriteByte(low);
 //	 result=SPI1_ReadWriteByte(0xFF);
@@ -302,7 +298,7 @@ u16 spi_read_16(u16 address)
 	 								0,NULL,
 	 								1);
 	 result1 = 0;
-//	 ctrl_stop = 0x00;										//ft 1.0 ÓĞÎÊÌâ
+//	 ctrl_stop = 0x00;										//ft 1.0 æœ‰é—®é¢˜
 //	 alt_avalon_spi_command(SPI_BASE,0,
 //	 								1,&ctrl_stop,
 //	 								1,&result1,
@@ -310,7 +306,7 @@ u16 spi_read_16(u16 address)
 	 result1 = spi_tx_rx_8(SPI_BASE,0x00,1);
 
 	 result2 = 0;
-//	 ctrl_stop = 0xFF;										//ft 1.0 ÓĞÎÊÌâ
+//	 ctrl_stop = 0xFF;										//ft 1.0 æœ‰é—®é¢˜
 //	 alt_avalon_spi_command(SPI_BASE,0,
 //	 								1,&ctrl_stop,
 //	 								1,&result2,
@@ -349,7 +345,7 @@ u32 spi_read_32(u16 address)
 	 								1);
 
 	 result1 = 0;
-//	 ctrl_stop = 0x00;										//ft 1.0 ÓĞÎÊÌâ
+//	 ctrl_stop = 0x00;										//ft 1.0 æœ‰é—®é¢˜
 //	 alt_avalon_spi_command(SPI_BASE,0,
 //	 								1,&ctrl_stop,
 //	 								1,&result1,
@@ -357,7 +353,7 @@ u32 spi_read_32(u16 address)
 	 result1 = spi_tx_rx_8(SPI_BASE,0x00,1);
 
 	 result2 = 0;
-//	 ctrl_stop = 0x00;										//ft 1.0 ÓĞÎÊÌâ
+//	 ctrl_stop = 0x00;										//ft 1.0 æœ‰é—®é¢˜
 //	 alt_avalon_spi_command(SPI_BASE,0,
 //	 								1,&ctrl_stop,
 //	 								1,&result2,
@@ -365,7 +361,7 @@ u32 spi_read_32(u16 address)
 	 result2 = spi_tx_rx_8(SPI_BASE,0x00,1);
 
 	 result3 = 0;
-//	 ctrl_stop = 0x00;										//ft 1.0 ÓĞÎÊÌâ
+//	 ctrl_stop = 0x00;										//ft 1.0 æœ‰é—®é¢˜
 //	 alt_avalon_spi_command(SPI_BASE,0,
 //	 								1,&ctrl_stop,
 //	 								1,&result3,
@@ -373,7 +369,7 @@ u32 spi_read_32(u16 address)
 	 result3 = spi_tx_rx_8(SPI_BASE,0x00,1);
 
 	 result4 = 0;
-//	 ctrl_stop = 0xFF;										//ft 1.0 ÓĞÎÊÌâ
+//	 ctrl_stop = 0xFF;										//ft 1.0 æœ‰é—®é¢˜
 //	 alt_avalon_spi_command(SPI_BASE,0,
 //	 								1,&ctrl_stop,
 //	 								1,&result4,
@@ -397,7 +393,7 @@ void spi_write_8(u16 address,u8 data)
 	 u8 low;
 //	 u8 result=data;
 	 u16 temp;
-	 temp=(address<<3)|(0x04);      //µØÖ·+Ğ´ÃüÁî×Ö0x04
+	 temp=(address<<3)|(0x04);      //åœ°å€+å†™å‘½ä»¤å­—0x04
 	 high=(u8)(temp>>8);
 	 low=(u8)temp;
 	 alt_avalon_spi_command(SPI_BASE,0,
@@ -413,7 +409,7 @@ void spi_write_8(u16 address,u8 data)
 	 								0,NULL,
 	 								0);
 
-//	 GPIO_ResetBits(GPIOA, GPIO_Pin_4);     //Æ¬Ñ¡ÓĞĞ§
+//	 GPIO_ResetBits(GPIOA, GPIO_Pin_4);     //ç‰‡é€‰æœ‰æ•ˆ
 //	 SPI1_ReadWriteByte(high);
 //	 SPI1_ReadWriteByte(low);
 //	 SPI1_ReadWriteByte(data);
@@ -466,8 +462,8 @@ u32 readoutputdata(void)
 	{
 	    aPdOutputData[i]= spi_read_8(address);
 	}
-	tmp=aPdOutputData[0]+(aPdOutputData[1]<<8)+(aPdOutputData[2]<<16)+(aPdOutputData[3]<<24);//½ÓÊÕÖ÷Õ¾·¢À´µÄÊı¾İ
-//	GPIO_Write(GPIOE,tmp);//Í¨¹ıLEDÉÏ½øĞĞÏÔÊ¾
+	tmp=aPdOutputData[0]+(aPdOutputData[1]<<8)+(aPdOutputData[2]<<16)+(aPdOutputData[3]<<24);//æ¥æ”¶ä¸»ç«™å‘æ¥çš„æ•°æ®
+//	GPIO_Write(GPIOE,tmp);//é€šè¿‡LEDä¸Šè¿›è¡Œæ˜¾ç¤º
 	return tmp;
 }
 
@@ -478,13 +474,13 @@ void writeinputdata(void)
 //   u16 value=0;
 //
 //	 value=Get_Adc();
-//	 value=value*3300/4096;// ×ª»»³ÉmV£¬0-3300mV
+//	 value=value*3300/4096;// è½¬æ¢æˆmVï¼Œ0-3300mV
 //
    for(i=0,address=nEscAddrInputData;i<nPdInputSize;i++,address++)
 	 {
 	   	 	  if(i==0)spi_write_8(address,0x11);
 		 else if(i==1)spi_write_8(address,0x22);
-		 else if(i==2)spi_write_8(address,0x33);//Ä£ÄâÁ¿·ÖµÍÎ»·¢ËÍ
+		 else if(i==2)spi_write_8(address,0x33);//æ¨¡æ‹Ÿé‡åˆ†ä½ä½å‘é€
 		 else if(i==3)spi_write_8(address,0x44);
 		 else spi_write_8(address,0);
 	 }
@@ -495,47 +491,47 @@ void writeinputdata(void)
 void HW_init()
 {
 //	RCC_Configuration();
-//	GPIO_init();    //²»ÓÃ-137
-//	Adc_Init();     //²»ÓÃ-137
+//	GPIO_init();    //ä¸ç”¨-137
+//	Adc_Init();     //ä¸ç”¨-137
 //	NVIC_Configuration();
 //	USART4_Config(UART4,115200);
 //	SPI1_Init();
 //	SPI1_SetSpeed(SPI_BaudRatePrescaler_4);
 //
 
-//×¢²áÖĞ¶Ï·şÎñº¯Êı·½Ê½1£º
+//æ³¨å†Œä¸­æ–­æœåŠ¡å‡½æ•°æ–¹å¼1ï¼š
 //	int alt_irq_register (alt_u32 id,
 //	                      void* context,
 //	                      alt_isr_func handler);
 
-//×¢²áÖĞ¶Ï·şÎñº¯Êı·½Ê½2£º
+//æ³¨å†Œä¸­æ–­æœåŠ¡å‡½æ•°æ–¹å¼2ï¼š
 //	extern int alt_ic_isr_register(alt_u32 ic_id,
 //	                        alt_u32 irq,
 //	                        alt_isr_func isr,
 //	                        void *isr_context,
 //	                        void *flags);
 
-//	IOWR_ALTERA_AVALON_PIO_IRQ_MASK(PIO_IRQ_BASE, 0xff);		//Ê¹ÄÜÖĞ¶Ï
-//	IOWR_ALTERA_AVALON_PIO_EDGE_CAP(PIO_IRQ_BASE, 0xff);		//Çå³şÖĞ¶Ï±êÖ¾
-//	alt_ic_isr_register(PIO_IRQ_IRQ_INTERRUPT_CONTROLLER_ID,	//×¢²áÖĞ¶Ïº¯Êı
+//	IOWR_ALTERA_AVALON_PIO_IRQ_MASK(PIO_IRQ_BASE, 0xff);		//ä½¿èƒ½ä¸­æ–­
+//	IOWR_ALTERA_AVALON_PIO_EDGE_CAP(PIO_IRQ_BASE, 0xff);		//æ¸…æ¥šä¸­æ–­æ ‡å¿—
+//	alt_ic_isr_register(PIO_IRQ_IRQ_INTERRUPT_CONTROLLER_ID,	//æ³¨å†Œä¸­æ–­å‡½æ•°
 //						PIO_IRQ_IRQ,
 //						pdi_irq,
 //		                NULL,
 //		                0);
 
 }
-//-------------------Ó²¼ş²ãÏà¹Ø    End---------------------------------------------------
+//-------------------ç¡¬ä»¶å±‚ç›¸å…³    End---------------------------------------------------
 
 
 
-//-------------------Ğ­Òé²ãÏà¹Ø    Start--------------------------------------------------
+//-------------------åè®®å±‚ç›¸å…³    Start--------------------------------------------------
 //---------------------status.c Start-------------------------------------------
 TSYNCMAN get_sm(u8 channel)
 {
      TSYNCMAN temp;
      u16 address;
 	 address=0x0800+channel*0x08;
-	 temp.sm_physical_addr=spi_read_16(address);        //·µ»ØSMÍ¨µÀµÄÎïÀíÆğÊ¼µØÖ·
+	 temp.sm_physical_addr=spi_read_16(address);        //è¿”å›SMé€šé“çš„ç‰©ç†èµ·å§‹åœ°å€
 	 temp.sm_length=spi_read_16(address+2);
 	 temp.sm_register_control=spi_read_8(address+4);
 	 temp.sm_register_status=spi_read_8(address+5);
@@ -608,7 +604,7 @@ u8 mbx_startmailboxhandler(void)
 	SendMbxSize=pSyncMan.sm_length;
 	EscAddrSendMbx=pSyncMan.sm_physical_addr;
 //  pMbxReadData=
-//  Ê¡ÂÔ¼ì²éÄÚ´æÖØµş¡£¡£¡£
+//  çœç•¥æ£€æŸ¥å†…å­˜é‡å ã€‚ã€‚ã€‚
 
     enable_syncmanchannel(MAILBOX_WRITE);
 	enable_syncmanchannel(MAILBOX_READ);
@@ -625,7 +621,7 @@ u8 pdo_startinputhandler(void)
 	u8 dcControl;
 	u32 cycleTime;
 
-	pSyncMan=get_sm(PROCESS_DATA_OUT);      //PROCESS_DATA_OUT=2£¬¼´»ñÈ¡Í¨µÀ2µÄĞÅÏ¢
+	pSyncMan=get_sm(PROCESS_DATA_OUT);      //PROCESS_DATA_OUT=2ï¼Œå³è·å–é€šé“2çš„ä¿¡æ¯
 	nEscAddrOutputData=pSyncMan.sm_physical_addr;
 	nPdOutputSize=pSyncMan.sm_length;
 //	pPdOutputData=
@@ -648,14 +644,14 @@ u8 pdo_startinputhandler(void)
 	if(pSyncMan.sm_length==0)
 	return ALSTATUSCODE_NOERROR;
 
-//Ê¡ÂÔ¼ì²âÄÚ´æÖØµş
+//çœç•¥æ£€æµ‹å†…å­˜é‡å 
 
 	dcControl=spi_read_8(0x0981);
 	if(dcControl & (DC_SYNC0_ACTIVE|DC_SYNC1_ACTIVE))
-	{//·Ö²¼Ê½Ê±ÖÓÆôÓÃ£¬¼ì²ésync0\sync1ÉèÖÃ
+	{//åˆ†å¸ƒå¼æ—¶é’Ÿå¯ç”¨ï¼Œæ£€æŸ¥sync0\sync1è®¾ç½®
 //	    if(dcControl!=(DC_CYCLIC_ACTIVE|DC_SYNC_ACTIVE))
 //		    return ALSTATUSCODE_DCINVALIDSYNCCFG;
-		//¼¤»îDCÊÂ¼ş
+		//æ¿€æ´»DCäº‹ä»¶
 		intMask=DC_EVENT_MASK;
 		bDcSyncActive=TRUE;
 
@@ -736,17 +732,17 @@ void al_statemachine(u16 alcontrolvar)
 	u8 al;				//ft 2.0
 	al=alcontrolvar;
 
-	if(alcontrolvar & STATE_ERRACK)		//Ö÷Õ¾Ó¦´ğÁË´íÎó£¬¼´¸ù¾İ×´Ì¬Âï´¦ÀíÁË´íÎó
+	if(alcontrolvar & STATE_ERRACK)		//ä¸»ç«™åº”ç­”äº†é”™è¯¯ï¼Œå³æ ¹æ®çŠ¶æ€å˜›å¤„ç†äº†é”™è¯¯
 	{
-	    nAlStatus &= ~STATE_ERROR;		//´ÓÕ¾ÇåÁã×´Ì¬´íÎóÌáÊ¾Î»
+	    nAlStatus &= ~STATE_ERROR;		//ä»ç«™æ¸…é›¶çŠ¶æ€é”™è¯¯æç¤ºä½
 	}
-	else if((nAlStatus & STATE_ERROR)&&(((u8)alcontrolvar & STATE_MASK)>(nAlStatus & STATE_MASK)))	//´ÓÕ¾³öÏÖ×´Ì¬´íÎó£¬ÇÒÖ÷Õ¾ÈÔÔÚÇëÇó×´Ì¬ÏòOP·½Ïò×ª»»
+	else if((nAlStatus & STATE_ERROR)&&(((u8)alcontrolvar & STATE_MASK)>(nAlStatus & STATE_MASK)))	//ä»ç«™å‡ºç°çŠ¶æ€é”™è¯¯ï¼Œä¸”ä¸»ç«™ä»åœ¨è¯·æ±‚çŠ¶æ€å‘OPæ–¹å‘è½¬æ¢
 	return;
 
 	alcontrolvar &= STATE_MASK;
 	statetrans=nAlStatus;
 	statetrans<<=4;
-	statetrans +=alcontrolvar; //µÃµ½×ª»»×´Ì¬±äÁ¿£¨¸ß4Î»Îªµ±Ç°×´Ì¬£¬µÍ4Î»ÎªÇëÇó×ª»»µÄ×´Ì¬£©
+	statetrans +=alcontrolvar; //å¾—åˆ°è½¬æ¢çŠ¶æ€å˜é‡ï¼ˆé«˜4ä½ä¸ºå½“å‰çŠ¶æ€ï¼Œä½4ä½ä¸ºè¯·æ±‚è½¬æ¢çš„çŠ¶æ€ï¼‰
 
 	switch(statetrans)
 	{
@@ -766,7 +762,7 @@ void al_statemachine(u16 alcontrolvar)
 			break;
 	}
 
-	//Èç¹ûSMÉèÖÃÕıÈ·£¬Ôò½øĞĞÏÂÒ»²½
+	//å¦‚æœSMè®¾ç½®æ­£ç¡®ï¼Œåˆ™è¿›è¡Œä¸‹ä¸€æ­¥
 	if(result==0)
 	{
 	    switch(statetrans)
@@ -833,7 +829,7 @@ void al_statemachine(u16 alcontrolvar)
 		}
 	}
 
-	//ÉèÖÃalStatusºÍalStatusCode
+	//è®¾ç½®alStatuså’ŒalStatusCode
 	if((u8)alcontrolvar!=(nAlStatus & STATE_MASK))
 	{
 	    if(result!=0)
@@ -908,38 +904,38 @@ void ECAT_init()
 
     rw_test();
 
-    //Çå³ıÊÂ¼şÆÁ±Î¼Ä´æÆ÷
+    //æ¸…é™¤äº‹ä»¶å±è”½å¯„å­˜å™¨
 	spi_write_16(0x0204,0x0000);
-	//Çå³ıÊÂ¼şÇëÇó¼Ä´æÆ÷
+	//æ¸…é™¤äº‹ä»¶è¯·æ±‚å¯„å­˜å™¨
 	spi_write_16(0x0206,0x0000);
-	//¶ÁÈ¡ESCÖ§³ÖµÄSMÍ¨µÀÊıÄ¿
+	//è¯»å–ESCæ”¯æŒçš„SMé€šé“æ•°ç›®
 	do{
 	m_maxsyncman=0;
     m_maxsyncman=spi_read_8(0x0005);
 	}while(m_maxsyncman == 0);
 
 	nAlStatus=STATE_INIT;
-	//ÉèÖÃµ±Ç°×´Ì¬Îª³õÊ¼»¯×´Ì¬
+	//è®¾ç½®å½“å‰çŠ¶æ€ä¸ºåˆå§‹åŒ–çŠ¶æ€
 	SetAlStatus(nAlStatus,0);
 
-	//³õÊ¼»¯Í¨Ñ¶±äÁ¿
+	//åˆå§‹åŒ–é€šè®¯å˜é‡
 	nPdInputSize=0;
 	nPdOutputSize=0;
 //	bEcatLocalError=0;
-	bEscIntEnabled=FALSE;		//IRQÖĞ¶ÏÊÇ·ñÊ¹ÄÜ
+	bEscIntEnabled=FALSE;		//IRQä¸­æ–­æ˜¯å¦ä½¿èƒ½
 }
-//-------------------Ğ­Òé²ãÏà¹Ø    End----------------------------------------------------
+//-------------------åè®®å±‚ç›¸å…³    End----------------------------------------------------
 
 
-//-------------------Ó¦ÓÃ²ãÏà¹Ø    Start--------------------------------------------------
+//-------------------åº”ç”¨å±‚ç›¸å…³    Start--------------------------------------------------
 void dda_out(u32 data)
 {
 	IOWR_ALTERA_AVALON_PIO_DATA(PIO_DDA_BASE, data);
 //
 //	IOWR_ALTERA_AVALON_PIO_DATA(PIO_START_BASE, 0);
-//	//usleep(1);		//ÑÓÊ±1us
+//	//usleep(1);		//å»¶æ—¶1us
 //	IOWR_ALTERA_AVALON_PIO_DATA(PIO_START_BASE, 1);
-//	//usleep(1);		//ÑÓÊ±1us
+//	//usleep(1);		//å»¶æ—¶1us
 //	IOWR_ALTERA_AVALON_PIO_DATA(PIO_START_BASE, 0);
 //
 //	IOWR_ALTERA_AVALON_PIO_DATA(PIO_DDA_BASE, 0);
@@ -972,7 +968,7 @@ void pdi_irq()
 	IOWR_ALTERA_AVALON_PIO_EDGE_CAP(PIO_IRQ_BASE, 0xff);
 }
 
-//ÓÊÏäÊı¾İ
+//é‚®ç®±æ•°æ®
 void mb_process()
 {
 
@@ -982,12 +978,12 @@ void al_event()
 {
     u16 alcontrol;
 	EscAlEvent=spi_read_32(0x0220);
-	//ÅĞ¶ÏÊÇ·ñÓĞAL¿ØÖÆ±ä»¯ÊÂ¼ş·¢Éú
+	//åˆ¤æ–­æ˜¯å¦æœ‰ALæ§åˆ¶å˜åŒ–äº‹ä»¶å‘ç”Ÿ
 	if((u8)EscAlEvent & AL_CONTROL_EVENT)
-	{ //ÊÇ£¬¶ÁAL¿ØÖÆ¼Ä´æÆ÷0x120ÒÔÏìÓ¦ÊÂ¼ş
+	{ //æ˜¯ï¼Œè¯»ALæ§åˆ¶å¯„å­˜å™¨0x120ä»¥å“åº”äº‹ä»¶
 	    alcontrol=spi_read_16(0x0120);
 		nAlControl=alcontrol;
-		//µ÷ÓÃ×´Ì¬»ú´¦Àíº¯Êı
+		//è°ƒç”¨çŠ¶æ€æœºå¤„ç†å‡½æ•°
 		al_statemachine(alcontrol);     
 	}
 	if(m_mbxrunning)
@@ -1007,14 +1003,14 @@ int main()
  
     while(1)
 	{
-        //¶ÁÓ¦ÓÃÊÂ¼şÇëÇó¼Ä´æÆ÷
+        //è¯»åº”ç”¨äº‹ä»¶è¯·æ±‚å¯„å­˜å™¨
         EscAlEvent=spi_read_32(0x0220);
 		if(!bEscIntEnabled)
 		{
-		     //Î´Ê¹ÄÜÖĞ¶Ï£¬´¦ÓÚ×ÔÓÉÔËĞĞÄ£Ê½
-		    free_run();	    //²é¿´ÖÜÆÚĞÔÊı¾İ   ft 2.0
+		     //æœªä½¿èƒ½ä¸­æ–­ï¼Œå¤„äºè‡ªç”±è¿è¡Œæ¨¡å¼
+		    free_run();	    //æŸ¥çœ‹å‘¨æœŸæ€§æ•°æ®   ft 2.0
 		}
-		al_event();	  //Ó¦ÓÃ²ãÊÂ¼ş´¦ Àí£¬°üÀ¨×´Ì¬»úºÍ·ÇÖÜÆÚÍ¨Ñ¶
+		al_event();	  //åº”ç”¨å±‚äº‹ä»¶å¤„ ç†ï¼ŒåŒ…æ‹¬çŠ¶æ€æœºå’Œéå‘¨æœŸé€šè®¯
 	   
 //		delay_ms(300);
 	 }

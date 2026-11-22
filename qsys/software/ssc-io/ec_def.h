@@ -2,11 +2,11 @@
 // Created on: 2022-04-15
 
 //############################################################
-//¸ÃÍ·ÎÄ¼şÖ÷Òª¶¨ÒåÁËÖØÒªµÄ³£Á¿¡¢Êı¾İ½á¹¹¼°È«¾Ö±äÁ¿
+//è¯¥å¤´æ–‡ä»¶ä¸»è¦å®šä¹‰äº†é‡è¦çš„å¸¸é‡ã€æ•°æ®ç»“æ„åŠå…¨å±€å˜é‡
 
 
-//£¨1£©»ù±¾ÀàĞÍ¶¨Òå
-//========================Start£¨1£©====================================
+//ï¼ˆ1ï¼‰åŸºæœ¬ç±»å‹å®šä¹‰
+//========================Startï¼ˆ1ï¼‰====================================
 #define UINT8 unsigned char				//F_T modified
 #define UINT16 unsigned short int
 #define UINT32 unsigned int
@@ -20,15 +20,15 @@
 #define BOOL unsigned char
 #define	TRUE 1
 #define FALSE 0
-//========================END£¨1£©====================================
+//========================ENDï¼ˆ1ï¼‰====================================
 
-//ESC»ùµØÖ·¶¨Òå
+//ESCåŸºåœ°å€å®šä¹‰
 //#define ESC_REG_ENTRY 0x2000
 
 
-//£¨2£©³£Á¿¶¨Òå
-//========================Start£¨2£©====================================
-//Ğ­ÒéÏà¹Ø±äÁ¿¶¨Òå£¬Ö÷ÒªÎªProcessDataºÍMailBox
+//ï¼ˆ2ï¼‰å¸¸é‡å®šä¹‰
+//========================Startï¼ˆ2ï¼‰====================================
+//åè®®ç›¸å…³å˜é‡å®šä¹‰ï¼Œä¸»è¦ä¸ºProcessDataå’ŒMailBox
 #define	MAX_RX_PDOS 0x0001
 #define MAX_TX_PDOS 0x0001
 #define MIN_PD_WRITE_ADDRESS 0x1000
@@ -80,13 +80,13 @@
 #define OP_2_SAFEOP ((STATE_OP<<4)|STATE_SAFEOP)
 #define OP_2_OP ((STATE_OP<<4)|STATE_OP)
 
-//SMÍ¨µÀ¶¨Òå
+//SMé€šé“å®šä¹‰
 #define MAILBOX_WRITE 0
 #define MAILBOX_READ 1
 #define PROCESS_DATA_OUT 2
 #define PROCESS_DATA_IN 3
 
-//Ïà¹ØÖĞ¶Ï¶¨Òå£¬¼Ä´æÆ÷0x220-0x221Î»ÅĞ¶Ï
+//ç›¸å…³ä¸­æ–­å®šä¹‰ï¼Œå¯„å­˜å™¨0x220-0x221ä½åˆ¤æ–­
 #define AL_CONTROL_EVENT ((UINT16)0x0001)
 #define SYNC0_EVENT ((UINT16)0x0400)
 #define SYNC1_EVENT ((UINT16)0x0800)
@@ -97,7 +97,7 @@
 #define PROCESS_OUTPUT_EVENT ((UINT16)0x0400)
 #define PROCESS_INPUT_EVENT ((UINT16)0x0800)
 
-//AL×´Ì¬Âë£¬Ğ´Èë¼Ä´æÆ÷0x134-0x135
+//ALçŠ¶æ€ç ï¼Œå†™å…¥å¯„å­˜å™¨0x134-0x135
 #define ALSTATUSCODE_NOERROR 0x0000
 #define ALSTATUSCODE_UNSPECIFIEDERROR 0x0001
 #define ALSTATUSCODE_INVALIDALCONTROL 0x0011
@@ -123,12 +123,12 @@
 #define NOERROR_NOSTATECHANGE 0xFE
 #define NOERROR_INWORK 0xFF
 
-//ÅäÖÃ³ö´í±êÊ¶´úÂë
+//é…ç½®å‡ºé”™æ ‡è¯†ä»£ç 
 #define SYNCMANCHADDRESS 0x01
 #define SYNCMANCHSETTINGS 0x03
 #define SYNCMANCHSIZE 0x02
 
-//SYNC MANAGER ¼Ä´æÆ÷Î»¶¨Òå
+//SYNC MANAGER å¯„å­˜å™¨ä½å®šä¹‰
 #define SM_PDINITMASK 0x0D
 #define SM_TOGGLEMASTER 0x02
 #define SM_ECATENABLE 0x01
@@ -144,24 +144,24 @@
 #define DC_SYNC0_ACTIVE 0x02
 #define DC_SYNC1_ACTIVE	0x04
 #define DC_EVENT_MASK 0x0002
-//========================END£¨2£©====================================
+//========================ENDï¼ˆ2ï¼‰====================================
 
 
-//£¨3£©ESC¼Ä´æÆ÷½á¹¹Ìå¶¨Òå
-//========================Start£¨3£©====================================
-//ALÖĞ¶ÏÊÂ¼ş¼Ä´æÆ÷¶¨Òå£¬0x220-0x223
+//ï¼ˆ3ï¼‰ESCå¯„å­˜å™¨ç»“æ„ä½“å®šä¹‰
+//========================Startï¼ˆ3ï¼‰====================================
+//ALä¸­æ–­äº‹ä»¶å¯„å­˜å™¨å®šä¹‰ï¼Œ0x220-0x223
 typedef struct
 {
      UINT8 Byte[4];
 }UALEVENT;
 
-//ÖĞ¶ÏÆÁ±Î¼Ä´æÆ÷¶¨Òå£¬0x204-0x207
+//ä¸­æ–­å±è”½å¯„å­˜å™¨å®šä¹‰ï¼Œ0x204-0x207
 typedef struct
 {
      UINT16 Word[2];
 }UALEVENTMASK;
 
-//SM½á¹¹Ìå¶¨Òå
+//SMç»“æ„ä½“å®šä¹‰
 typedef struct
 {
      UINT16 sm_physical_addr;
@@ -172,7 +172,7 @@ typedef struct
 	 UINT8 sm_register_pdictl;
 }TSYNCMAN;
 
-//EEPROM ²Ù×÷½á¹¹Ìå¶¨Òå
+//EEPROM æ“ä½œç»“æ„ä½“å®šä¹‰
 typedef struct
 {
      UINT8 eeprom_config;
@@ -182,7 +182,7 @@ typedef struct
 	 UINT32 eeprom_data[2];
 }TEEPROM_DEF;
 
-//MII²Ù×÷½á¹¹Ìå¶©Ìå¶¨Òå
+//MIIæ“ä½œç»“æ„ä½“è®¢ä½“å®šä¹‰
 typedef struct
 {
      UINT16 mii_ctl_status;
@@ -191,7 +191,7 @@ typedef struct
 	 UINT16 mii_phy_data;
 }TMII;
 
-//FMMU½á¹¹Ìå¶¨Òå
+//FMMUç»“æ„ä½“å®šä¹‰
 typedef struct
 {
      UINT32 logical_start_addr;
@@ -205,7 +205,7 @@ typedef struct
 	 UINT8 res[3];
 }TFMMU;
 
-//·Ö²¼Ê½Ê±ÖÓ½á¹¹Ìå¶¨Òå
+//åˆ†å¸ƒå¼æ—¶é’Ÿç»“æ„ä½“å®šä¹‰
 typedef struct
 {
      UINT32 receive_port[4];
@@ -244,7 +244,7 @@ typedef struct
 	 UINT32 pdi_bchangee_time;
 }TDC;
 
-//ESC¼Ä´æÆ÷ÕûÌå½á¹¹ÌåÉè¼Æ
+//ESCå¯„å­˜å™¨æ•´ä½“ç»“æ„ä½“è®¾è®¡
 typedef struct
 {
     UINT8 type;
@@ -326,11 +326,11 @@ typedef struct
 	UINT16 res35[51];
 	UINT8 user_ram[128];
 }TESC_REG;
-//========================END£¨3£©====================================
+//========================ENDï¼ˆ3ï¼‰====================================
 
 
-//£¨4£©È«¾Ö±äÁ¿¶¨Òå
-//========================Start£¨4£©====================================
+//ï¼ˆ4ï¼‰å…¨å±€å˜é‡å®šä¹‰
+//========================Startï¼ˆ4ï¼‰====================================
 //TESC_REG MEMTYPE * pEsc;
 TESC_REG * pEsc;
 
@@ -363,35 +363,35 @@ UINT8 * pMbxWriteData;
 //UINT8 MEMTYPE * pMbxReadData;
 UINT8 * pMbxReadData;
 
-//³ÌĞòÔËĞĞ×´Ì¬
+//ç¨‹åºè¿è¡ŒçŠ¶æ€
 UINT8 m_maxsyncman;
 BOOL m_mbxrunning;
 BOOL m_pdooutrun;
 BOOL m_pdoinrun;
 
-//ESCÖĞ¶ÏÊ¹ÄÜ±êÖ¾
+//ESCä¸­æ–­ä½¿èƒ½æ ‡å¿—
 BOOL bEscIntEnabled;
 
 BOOL bEcatLocalError=TRUE;
 
-//±êÖ¾ÊäÈëÊä³öÊÇ·ñÔËĞĞÔÚ3¸ö»º³åÇøÄ£Ê½
+//æ ‡å¿—è¾“å…¥è¾“å‡ºæ˜¯å¦è¿è¡Œåœ¨3ä¸ªç¼“å†²åŒºæ¨¡å¼
 BOOL b3BufferMode;
 
-//±êÖ¾¿´ÃÅ¹·ÊÇ·ñ´¥·¢
+//æ ‡å¿—çœ‹é—¨ç‹—æ˜¯å¦è§¦å‘
 BOOL bWdTrigger;
 
-//±êÖ¾ÔÚop×´Ì¬
+//æ ‡å¿—åœ¨opçŠ¶æ€
 BOOL bEcatOutputUpdateRunning;
 
 BOOL bDcSyncActive=FALSE;
 
-//Í¨Ñ¶Êı¾İ´¢´æ
+//é€šè®¯æ•°æ®å‚¨å­˜
 UINT8 aPdOutputData[MAX_PD_OUTPUT_SIZE];
 UINT8 aPdInputData[MAX_PD_INPUT_SIZE];
 UINT8 aMbOutputData[MAX_MB_OUTPUT_SIZE];
 UINT8 aMbInputData[MAX_MB_INPUT_SIZE];
 UINT32 mb_counter,pd_counter;	
-//========================End£¨4£©====================================
+//========================Endï¼ˆ4ï¼‰====================================
 
 
 
