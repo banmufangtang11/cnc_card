@@ -116,6 +116,8 @@ module CNC_CARD(
     output        spi_clk,         // SPI 时钟
     output        spi_sel,         // SPI 片选（SS_n）
     input         spi_irq,         // 从站中断请求
+    input         sync0,           // ESC SYNC0 信号（DC 同步）
+    input         sync1,           // ESC SYNC1 信号（DC 同步）
 
     // EPCS 串行配置 Flash（Nios II 程序固化）
     output        epcs_dclk,
@@ -899,7 +901,10 @@ qsys u_qsys(
     .pdi_MISO         (spi_miso),
     .pdi_MOSI         (spi_mosi),
     .pdi_SCLK         (spi_clk),
-    .pdi_SS_n         (spi_sel)
+    .pdi_SS_n         (spi_sel),
+    .irq_esc_export   (spi_irq),   // ESC 中断请求 → pio_esc_irq（PDI 中断）
+    .sync0_export     (sync0),     // ESC SYNC0 → pio_sync0（DC 同步）
+    .sync1_export     (sync1)      // ESC SYNC1 → pio_sync1（DC 同步）
 );
 
 // Nios II 复位：PCIe 核输出的 rst 为高有效，取反得到低有效

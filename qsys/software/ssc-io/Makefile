@@ -142,17 +142,35 @@ ACDS_VERSION := 13.1
 ELF := ssc-io.elf
 
 # Paths to C, C++, and assembly source files.
-C_SRCS := main.c
+C_SRCS :=
 CXX_SRCS :=
 ASM_SRCS :=
 
+# Variables for source paths as specified by --src-dir and 
+# --src-rdir commands.  Source files found in those directories as listed below 
+# using those SRC_DIR variables.
+SRC_DIR_01 := $(call adjust-path,D:/MyProject/fpga/cnc_card/qsys/software/ssc-io/ethercat)
+SRC_DIR_02 := $(call adjust-path,D:/MyProject/fpga/cnc_card/qsys/software/ssc-io)
+
+SDIR_C_SRCS += $(SRC_DIR_01)/coeappl.c
+SDIR_C_SRCS += $(SRC_DIR_01)/ecatappl.c
+SDIR_C_SRCS += $(SRC_DIR_01)/ecatcoe.c
+SDIR_C_SRCS += $(SRC_DIR_01)/ecatslv.c
+SDIR_C_SRCS += $(SRC_DIR_01)/mailbox.c
+SDIR_C_SRCS += $(SRC_DIR_01)/objdef.c
+SDIR_C_SRCS += $(SRC_DIR_01)/sdoserv.c
+SDIR_C_SRCS += $(SRC_DIR_02)/SSC-Device.c
+SDIR_C_SRCS += $(SRC_DIR_02)/ecathw.c
+SDIR_C_SRCS += $(SRC_DIR_02)/main.c
+SDIR_CXX_SRCS :=
+SDIR_ASM_SRCS :=
 
 # Path to root of object file tree.
 OBJ_ROOT_DIR := obj
 
 # Options to control objdump.
 CREATE_OBJDUMP := 1
-OBJDUMP_INCLUDE_SOURCE := 1
+OBJDUMP_INCLUDE_SOURCE := 0
 OBJDUMP_FULL_CONTENTS := 0
 
 # Options to enable/disable optional files.
@@ -162,7 +180,7 @@ CREATE_LINKER_MAP := 1
 # Common arguments for ALT_CFLAGSs
 APP_CFLAGS_DEFINED_SYMBOLS :=
 APP_CFLAGS_UNDEFINED_SYMBOLS :=
-APP_CFLAGS_OPTIMIZATION := -O0
+APP_CFLAGS_OPTIMIZATION := -Os
 APP_CFLAGS_DEBUG_LEVEL := -g
 APP_CFLAGS_WARNINGS := -Wall
 APP_CFLAGS_USER_FLAGS :=
@@ -177,10 +195,10 @@ CRT0 :=
 SYS_LIB :=
 
 # Define path to the root of the BSP.
-BSP_ROOT_DIR := D:/Code/quartus/spi_123/qsys/software/ssc-io_bsp/
+BSP_ROOT_DIR := D:/MyProject/fpga/cnc_card/qsys/software/ssc-io_bsp
 
 # List of application specific include directories, library directories and library names
-APP_INCLUDE_DIRS :=
+APP_INCLUDE_DIRS := D:/MyProject/fpga/cnc_card/qsys/software/ssc-io D:/MyProject/fpga/cnc_card/qsys/software/ssc-io/ethercat
 APP_LIBRARY_DIRS :=
 APP_LIBRARY_NAMES :=
 
@@ -188,7 +206,6 @@ APP_LIBRARY_NAMES :=
 BUILD_PRE_PROCESS :=
 BUILD_POST_PROCESS :=
 
-QUARTUS_PROJECT_DIR := D:/Code/quartus/spi_123/qsys/hardware/
 
 
 #END GENERATED

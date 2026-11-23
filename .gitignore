@@ -28,6 +28,27 @@ output_files/
 # 备份和临时文件
 
 # Qsys 生成的综合文件（保留 qsys.qsys）
+qsys/hardware/synthesis/
+qsys/hardware/qsys.sopcinfo
+qsys/hardware/qsys.html
+qsys/hardware/qsys.bsf
+qsys/hardware/qsys_generation*.rpt
+qsys/hardware/flash/
+
+# Nios II BSP（nios2-bsp 可重新生成）
+qsys/software/ssc-io_bsp/
+
+# Nios II 应用编译产物
+qsys/software/ssc-io/ssc-io.elf
+qsys/software/ssc-io/ssc-io.map
+qsys/software/ssc-io/ssc-io.objdump
+qsys/software/ssc-io/qsys_onchip_ram.hex
+qsys/software/ssc-io/obj/
+
+# AI Agent 本地目录
+.trae/
+.claude/
+.workbuddy/
 
 # IP 核生成文件
 
