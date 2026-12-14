@@ -142,28 +142,23 @@ ACDS_VERSION := 13.1
 ELF := ssc-io.elf
 
 # Paths to C, C++, and assembly source files.
-C_SRCS :=
+C_SRCS += SSC-Device.c
+C_SRCS += ecathw.c
+C_SRCS += ethercat/coeappl.c
+C_SRCS += ethercat/ecatappl.c
+C_SRCS += ethercat/ecatcoe.c
+C_SRCS += ethercat/ecatslv.c
+C_SRCS += ethercat/mailbox.c
+C_SRCS += ethercat/objdef.c
+C_SRCS += ethercat/sdoserv.c
+C_SRCS += main.c
 CXX_SRCS :=
 ASM_SRCS :=
 
 # Variables for source paths as specified by --src-dir and 
 # --src-rdir commands.  Source files found in those directories as listed below 
 # using those SRC_DIR variables.
-SRC_DIR_01 := $(call adjust-path,D:/MyProject/fpga/cnc_card/qsys/software/ssc-io/ethercat)
-SRC_DIR_02 := $(call adjust-path,D:/MyProject/fpga/cnc_card/qsys/software/ssc-io)
 
-SDIR_C_SRCS += $(SRC_DIR_01)/coeappl.c
-SDIR_C_SRCS += $(SRC_DIR_01)/ecatappl.c
-SDIR_C_SRCS += $(SRC_DIR_01)/ecatcoe.c
-SDIR_C_SRCS += $(SRC_DIR_01)/ecatslv.c
-SDIR_C_SRCS += $(SRC_DIR_01)/mailbox.c
-SDIR_C_SRCS += $(SRC_DIR_01)/objdef.c
-SDIR_C_SRCS += $(SRC_DIR_01)/sdoserv.c
-SDIR_C_SRCS += $(SRC_DIR_02)/SSC-Device.c
-SDIR_C_SRCS += $(SRC_DIR_02)/ecathw.c
-SDIR_C_SRCS += $(SRC_DIR_02)/main.c
-SDIR_CXX_SRCS :=
-SDIR_ASM_SRCS :=
 
 # Path to root of object file tree.
 OBJ_ROOT_DIR := obj
@@ -195,10 +190,11 @@ CRT0 :=
 SYS_LIB :=
 
 # Define path to the root of the BSP.
-BSP_ROOT_DIR := D:/MyProject/fpga/cnc_card/qsys/software/ssc-io_bsp
+BSP_ROOT_DIR := ../ssc-io_bsp
 
 # List of application specific include directories, library directories and library names
-APP_INCLUDE_DIRS := D:/MyProject/fpga/cnc_card/qsys/software/ssc-io D:/MyProject/fpga/cnc_card/qsys/software/ssc-io/ethercat
+APP_INCLUDE_DIRS += D:/MyProject/fpga/cnc_card/qsys/software/ssc-io
+APP_INCLUDE_DIRS += D:/MyProject/fpga/cnc_card/qsys/software/ssc-io/ethercat
 APP_LIBRARY_DIRS :=
 APP_LIBRARY_NAMES :=
 

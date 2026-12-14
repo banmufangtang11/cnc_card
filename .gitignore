@@ -18,7 +18,7 @@ output_files/
 
 # Nios II 软件项目
 **/.metadata/
-**/*_bsp/obj/
+**/obj/
 
 # Modelsim 仿真文件
 **/modelsim/
@@ -44,6 +44,8 @@ qsys/software/ssc-io/ssc-io.map
 qsys/software/ssc-io/ssc-io.objdump
 qsys/software/ssc-io/qsys_onchip_ram.hex
 qsys/software/ssc-io/obj/
+qsys/software/ssc-io/mem_init/
+qsys/software/ssc-io/*.flash
 
 # AI Agent 本地目录
 .trae/
